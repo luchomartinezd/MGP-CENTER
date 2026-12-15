@@ -1,23 +1,123 @@
 {
   "season": "2026",
   "drivers": [
-    { "pos": 1, "flag": "🇪🇸", "name": "Marc Márquez", "team": "Ducati Lenovo Team", "color": "#CC0000", "pts": 545 },
-    { "pos": 2, "flag": "🇪🇸", "name": "Álex Márquez", "team": "BK8 Gresini Racing", "color": "#99BADD", "pts": 467 },
-    { "pos": 3, "flag": "🇮🇹", "name": "Marco Bezzecchi", "team": "Aprilia Racing", "color": "#5A2D82", "pts": 353 },
-    { "pos": 4, "flag": "🇪🇸", "name": "Pedro Acosta", "team": "Red Bull KTM Factory", "color": "#FF6600", "pts": 307 },
-    { "pos": 5, "flag": "🇮🇹", "name": "Francesco Bagnaia", "team": "Ducati Lenovo Team", "color": "#CC0000", "pts": 288 },
-    { "pos": 6, "flag": "🇮🇹", "name": "Fabio Di Giannantonio", "team": "Pertamina Enduro VR46", "color": "#DFFF00", "pts": 262 },
-    { "pos": 7, "flag": "🇮🇹", "name": "Franco Morbidelli", "team": "Pertamina Enduro VR46", "color": "#DFFF00", "pts": 231 },
-    { "pos": 8, "flag": "🇪🇸", "name": "Fermín Aldeguer", "team": "BK8 Gresini Racing", "color": "#99BADD", "pts": 214 },
-    { "pos": 9, "flag": "🇫🇷", "name": "Fabio Quartararo", "team": "Monster Energy Yamaha", "color": "#0033A0", "pts": 201 },
-    { "pos": 10, "flag": "🇪🇸", "name": "Raúl Fernández", "team": "Trackhouse MotoGP", "color": "#00A3E0", "pts": 172 }
+    {
+      "pos": 1,
+      "flag": "🇪🇸",
+      "name": "Marc Márquez",
+      "team": "Ducati Lenovo Team",
+      "color": "#CC0000",
+      "pts": 545
+    },
+    {
+      "pos": 2,
+      "flag": "🇪🇸",
+      "name": "Álex Márquez",
+      "team": "BK8 Gresini Racing",
+      "color": "#99BADD",
+      "pts": 467
+    },
+    {
+      "pos": 3,
+      "flag": "🇮🇹",
+      "name": "Marco Bezzecchi",
+      "team": "Aprilia Racing",
+      "color": "#5A2D82",
+      "pts": 353
+    },
+    {
+      "pos": 4,
+      "flag": "🇪🇸",
+      "name": "Pedro Acosta",
+      "team": "Red Bull KTM Factory",
+      "color": "#FF6600",
+      "pts": 307
+    },
+    {
+      "pos": 5,
+      "flag": "🇮🇹",
+      "name": "Francesco Bagnaia",
+      "team": "Ducati Lenovo Team",
+      "color": "#CC0000",
+      "pts": 288
+    },
+    {
+      "pos": 6,
+      "flag": "🇮🇹",
+      "name": "Fabio Di Giannantonio",
+      "team": "Pertamina Enduro VR46",
+      "color": "#DFFF00",
+      "pts": 262
+    },
+    {
+      "pos": 7,
+      "flag": "🇮🇹",
+      "name": "Franco Morbidelli",
+      "team": "Pertamina Enduro VR46",
+      "color": "#DFFF00",
+      "pts": 231
+    },
+    {
+      "pos": 8,
+      "flag": "🇪🇸",
+      "name": "Fermín Aldeguer",
+      "team": "BK8 Gresini Racing",
+      "color": "#99BADD",
+      "pts": 214
+    },
+    {
+      "pos": 9,
+      "flag": "🇫🇷",
+      "name": "Fabio Quartararo",
+      "team": "Monster Energy Yamaha",
+      "color": "#0033A0",
+      "pts": 201
+    },
+    {
+      "pos": 10,
+      "flag": "🇪🇸",
+      "name": "Raúl Fernández",
+      "team": "Trackhouse MotoGP",
+      "color": "#00A3E0",
+      "pts": 172
+    }
   ],
   "constructors": [
-    { "pos": 1, "flag": "🇮🇹", "name": "Ducati", "color": "#CC0000", "pts": 768 },
-    { "pos": 2, "flag": "🇮🇹", "name": "Aprilia", "color": "#5A2D82", "pts": 418 },
-    { "pos": 3, "flag": "🇦🇹", "name": "KTM", "color": "#FF6600", "pts": 372 },
-    { "pos": 4, "flag": "🇯🇵", "name": "Honda", "color": "#E40521", "pts": 285 },
-    { "pos": 5, "flag": "🇯🇵", "name": "Yamaha", "color": "#0033A0", "pts": 247 }
+    {
+      "pos": 1,
+      "flag": "🇮🇹",
+      "name": "Ducati",
+      "color": "#CC0000",
+      "pts": 768
+    },
+    {
+      "pos": 2,
+      "flag": "🇮🇹",
+      "name": "Aprilia",
+      "color": "#5A2D82",
+      "pts": 418
+    },
+    {
+      "pos": 3,
+      "flag": "🇦🇹",
+      "name": "KTM",
+      "color": "#FF6600",
+      "pts": 372
+    },
+    {
+      "pos": 4,
+      "flag": "🇯🇵",
+      "name": "Honda",
+      "color": "#E40521",
+      "pts": 285
+    },
+    {
+      "pos": 5,
+      "flag": "🇯🇵",
+      "name": "Yamaha",
+      "color": "#0033A0",
+      "pts": 247
+    }
   ],
   "races": [
     {
