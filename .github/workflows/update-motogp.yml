@@ -1,0 +1,101 @@
+name: Actualizar MotoGP Data
+
+on:
+  schedule:
+    # Se ejecuta automáticamente todos los domingos a las 11:00 PM hora Colombia (04:00 UTC lunes)
+    - cron: '0 4 * * 1'
+  workflow_dispatch: # Permite ejecutarlo manualmente con un botón cuando quieras
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Consultar datos de MotoGP y actualizar data.json
+        run: |
+          node -e '
+          const fs = require("fs");
+
+          const TEAM_COLORS = {
+            "ducati": "#CC0000", "gresini": "#99BADD", "aprilia": "#5A2D82",
+            "ktm": "#FF6600", "vr46": "#DFFF00", "yamaha": "#0033A0",
+            "trackhouse": "#00A3E0", "honda": "#E40521", "lcr": "#00843D", "pramac": "#800080"
+          };
+
+          function getTeamColor(teamName) {
+            const t = (teamName || "").toLowerCase();
+            for (const [k, v] of Object.entries(TEAM_COLORS)) {
+              if (t.includes(k)) return v;
+            }
+            return "#8E929F";
+          }
+
+          async function run() {
+            const current = JSON.parse(fs.readFileSync("data.json", "utf8"));
+            const year = new Date().getFullYear();
+
+            try {
+              // 1. Intentar obtener tabla de posiciones desde TheSportsDB (MotoGP League ID: 4407)
+              const tblRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookuptable.php?l=4407&s=${year}`);
+              const tblJson = await tblRes.json();
+
+              if (tblJson && Array.isArray(tblJson.table) && tblJson.table.length > 0) {
+                current.season = String(year);
+                current.drivers = tblJson.table.slice(0, 10).map((row, idx) => ({
+                  pos: Number(row.intRank || idx + 1),
+                  flag: "🏁",
+                  name: row.strTeam || "Piloto",
+                  team: row.strDescription || "MotoGP Team",
+                  color: getTeamColor(row.strDescription || row.strTeam),
+                  pts: Number(row.intPoints || 0)
+                }));
+              }
+
+              // 2. Intentar obtener próximas carreras del calendario MotoGP
+              const evtRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4407`);
+              const evtJson = await evtRes.json();
+
+              if (evtJson && Array.isArray(evtJson.events) && evtJson.events.length > 0) {
+                current.races = evtJson.events.slice(0, 10).map((ev, idx) => {
+                  const dateStr = ev.dateEvent;
+                  const timeStr = (ev.strTime && ev.strTime.includes(":")) ? ev.strTime : "12:00:00";
+                  const raceIso = `${dateStr}T${timeStr.slice(0, 8)}Z`;
+                  return {
+                    round: Number(ev.intRound || idx + 1),
+                    flag: "🏁",
+                    name: ev.strEvent || "Gran Premio MotoGP",
+                    circuit: ev.strVenue || "Circuito Oficial",
+                    country: ev.strCountry || "",
+                    fp1: null,
+                    qualy: null,
+                    sprint: null,
+                    race: raceIso
+                  };
+                });
+              }
+
+              fs.writeFileSync("data.json", JSON.stringify(current, null, 2));
+              console.log("data.json actualizado correctamente.");
+            } catch (err) {
+              console.error("Error consultando API, se conserva data.json actual:", err);
+            }
+          }
+          run();
+          '
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update MotoGP data.json" && git push)
