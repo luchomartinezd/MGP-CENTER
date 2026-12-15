@@ -1,4 +1,4 @@
-name: Actualizar MotoGP Data
+name: Actualizar MGP Data
 
 on:
   schedule:
@@ -18,14 +18,14 @@ jobs:
           cd repo
           git checkout main
 
-      - name: Sincronizar datos de MotoGP y actualizar data.json
+      - name: Sincronizar datos de MGP y actualizar data.json
         working-directory: repo
         run: |
           node << 'EOF'
           const fs = require("fs");
 
           const HEADERS = {
-            "User-Agent": "MotoGPCenterPWA/1.0 (https://github.com/luchomartinezd/MOTOGP-CENTER)"
+            "User-Agent": "MGPCenterPWA/1.0 (https://github.com/luchomartinezd/MGP-CENTER)"
           };
 
           const TEAM_COLORS = {
