@@ -3,120 +3,120 @@
   "drivers": [
     {
       "pos": 1,
-      "flag": "🏁",
       "name": "Marc Márquez",
       "team": "Ducati",
       "color": "#CC0000",
-      "pts": 459
+      "pts": 459,
+      "flag": "🇪🇸"
     },
     {
       "pos": 2,
-      "flag": "🏁",
       "name": "Marco Bezzecchi",
       "team": "Aprilia",
       "color": "#5A2D82",
-      "pts": 419
+      "pts": 419,
+      "flag": "🇮🇹"
     },
     {
       "pos": 3,
-      "flag": "🏁",
       "name": "Jorge Martín",
       "team": "Aprilia",
       "color": "#5A2D82",
-      "pts": 416
+      "pts": 416,
+      "flag": "🇪🇸"
     },
     {
       "pos": 4,
-      "flag": "🏁",
       "name": "Pedro Acosta",
       "team": "KTM",
       "color": "#FF6600",
-      "pts": 334
+      "pts": 334,
+      "flag": "🇪🇸"
     },
     {
       "pos": 5,
-      "flag": "🏁",
       "name": "Ai Ogura",
       "team": "Aprilia",
       "color": "#5A2D82",
-      "pts": 325
+      "pts": 325,
+      "flag": "🇯🇵"
     },
     {
       "pos": 6,
-      "flag": "🏁",
       "name": "Fabio Di Giannantonio",
       "team": "Ducati",
       "color": "#CC0000",
-      "pts": 310
+      "pts": 310,
+      "flag": "🇮🇹"
     },
     {
       "pos": 7,
-      "flag": "🏁",
       "name": "Raúl Fernández",
       "team": "Aprilia",
       "color": "#5A2D82",
-      "pts": 308
+      "pts": 308,
+      "flag": "🇪🇸"
     },
     {
       "pos": 8,
-      "flag": "🏁",
       "name": "Álex Márquez",
       "team": "Ducati",
       "color": "#CC0000",
-      "pts": 208
+      "pts": 208,
+      "flag": "🇪🇸"
     },
     {
       "pos": 9,
-      "flag": "🏁",
       "name": "Francesco Bagnaia",
       "team": "Ducati",
       "color": "#CC0000",
-      "pts": 173
+      "pts": 173,
+      "flag": "🇮🇹"
     },
     {
       "pos": 10,
-      "flag": "🏁",
       "name": "Enea Bastianini",
       "team": "KTM",
       "color": "#FF6600",
-      "pts": 167
+      "pts": 167,
+      "flag": "🇮🇹"
     }
   ],
   "constructors": [
     {
       "pos": 1,
-      "flag": "🏍️",
       "name": "Aprilia",
       "color": "#5A2D82",
-      "pts": 635
+      "pts": 635,
+      "flag": "🇮🇹"
     },
     {
       "pos": 2,
-      "flag": "🏍️",
       "name": "Ducati",
       "color": "#CC0000",
-      "pts": 614
+      "pts": 614,
+      "flag": "🇮🇹"
     },
     {
       "pos": 3,
-      "flag": "🏍️",
       "name": "KTM",
       "color": "#FF6600",
-      "pts": 401
+      "pts": 401,
+      "flag": "🇦🇹"
     },
     {
       "pos": 4,
-      "flag": "🏍️",
       "name": "Honda",
       "color": "#E40521",
-      "pts": 203
+      "pts": 203,
+      "flag": "🇯🇵"
     },
     {
       "pos": 5,
-      "flag": "🏍️",
       "name": "Yamaha",
       "color": "#0033A0",
-      "pts": 113
+      "pts": 113,
+      "flag": "🇯🇵"
     }
   ],
   "races": [
@@ -187,5 +187,5 @@
       "race": "2027-05-09T12:00:00Z"
     }
   ],
-  "lastSync": "2026-12-15T04:04:12.638Z"
+  "lastSync": "2026-12-15T04:12:12.413Z"
 }
