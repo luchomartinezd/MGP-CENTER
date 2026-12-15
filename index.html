@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MGP Center">
+  <meta name="theme-color" content="#101114">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="512x512" href="/MGP-CENTER/mgp-center.png">
+  <title>MGP Center</title>
+  <style>
+    :root {
+      --bg: #101114;
+      --card: #1C1E23;
+      --card-2: #24272E;
+      --border: rgba(255,255,255,0.08);
+      --red: #E10600;
+      --text: #FFFFFF;
+      --sub: #A0A5B1;
+      --gold: #FFD700;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      padding: calc(env(safe-area-inset-top, 16px) + 8px) 16px 104px 16px;
+      overflow-x: hidden;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0 16px 0;
+      position: sticky; top: 0; background: rgba(16,17,20,0.88);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-bar { width: 4px; height: 22px; background: var(--red); border-radius: 2px; box-shadow: 0 0 12px rgba(225,6,0,0.6); }
+    .brand-title { font-size: 18.5px; font-weight: 800; letter-spacing: 0.4px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .tz-pill {
+      background: rgba(225,6,0,0.14); color: #FF4D47; border: 1px solid rgba(225,6,0,0.35);
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+    }
+    .refresh-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .card-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+      color: var(--red); text-transform: uppercase; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .pos { width: 22px; font-size: 13px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .pos.p1 { color: var(--gold); }
+    .team-stripe { width: 4px; height: 24px; border-radius: 2px; flex-shrink: 0; }
+    .info { display: flex; flex-direction: column; min-width: 0; }
+    .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
+    .pts {
+      font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+      background: var(--card-2); padding: 4px 9px; border-radius: 8px; margin-left: 8px;
+    }
+    .hero-gp {
+      background: linear-gradient(135deg, #221417 0%, #1C1E23 65%);
+      border: 1px solid rgba(225,6,0,0.35);
+    }
+    .gp-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .gp-sub { font-size: 12.5px; color: var(--sub); margin-bottom: 14px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cd-box {
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 4px; text-align: center;
+    }
+    .cd-num { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cd-lbl { font-size: 10px; color: var(--sub); text-transform: uppercase; margin-top: 2px; }
+    .session-time { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+    .session-main { color: var(--gold); }
+    .tabbar {
+      position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 8px); left: 16px; right: 16px;
+      background: rgba(28,30,35,0.9); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 22px;
+      display: flex; padding: 6px; gap: 6px; z-index: 30;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.6);
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; color: var(--sub);
+      padding: 11px 8px; border-radius: 16px; font-size: 13.5px; font-weight: 700;
+      transition: all 0.2s ease; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--red); color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(225,6,0,0.45);
+    }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-bar"></div>
+    <div class="brand-title">MOTOGP RACE CENTER</div>
+  </div>
+  <div class="header-right">
+    <div class="tz-pill">BOGOTÁ · GMT-5</div>
+    <button class="refresh-btn" onclick="renderAll(true)" title="Actualizar">↻</button>
+  </div>
+</div>
+
+<div id="view-standings" class="view active">
+  <div class="card">
+    <div class="card-title"><span>Mundial de Pilotos · Top 10</span><span id="season-drv"></span></div>
+    <div id="drivers-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Mundial de Constructores</span><span id="season-con"></span></div>
+    <div id="constructors-list"></div>
+  </div>
+</div>
+
+<div id="view-calendar" class="view">
+  <div class="card hero-gp" id="next-gp-card"></div>
+  <div class="card">
+    <div class="card-title"><span>Horarios Fin de Semana (Bogotá GMT-5)</span></div>
+    <div id="sessions-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Próximos Grandes Premios</span></div>
+    <div id="upcoming-list"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button class="tab-btn active" id="btn-standings" onclick="switchTab('standings')">🏆 Clasificación</button>
+  <button class="tab-btn" id="btn-calendar" onclick="switchTab('calendar')">📅 Calendario</button>
+</nav>
+
+<script>
+const TZ = "America/Bogota";
+const LIVE_JSON_URL = "https://raw.githubusercontent.com/luchomartinezd/MOTOGP-CENTER/main/data.json";
+
+const FALLBACK_DATA = {
+  season: "2026",
+  drivers: [
+    { pos: 1, flag: "🇪🇸", name: "Marc Márquez", team: "Ducati Lenovo Team", color: "#CC0000", pts: 545 },
+    { pos: 2, flag: "🇪🇸", name: "Álex Márquez", team: "BK8 Gresini Racing", color: "#99BADD", pts: 467 },
+    { pos: 3, flag: "🇮🇹", name: "Marco Bezzecchi", team: "Aprilia Racing", color: "#5A2D82", pts: 353 },
+    { pos: 4, flag: "🇪🇸", name: "Pedro Acosta", team: "Red Bull KTM Factory", color: "#FF6600", pts: 307 },
+    { pos: 5, flag: "🇮🇹", name: "Francesco Bagnaia", team: "Ducati Lenovo Team", color: "#CC0000", pts: 288 },
+    { pos: 6, flag: "🇮🇹", name: "Fabio Di Giannantonio", team: "Pertamina Enduro VR46", color: "#DFFF00", pts: 262 },
+    { pos: 7, flag: "🇮🇹", name: "Franco Morbidelli", team: "Pertamina Enduro VR46", color: "#DFFF00", pts: 231 },
+    { pos: 8, flag: "🇪🇸", name: "Fermín Aldeguer", team: "BK8 Gresini Racing", color: "#99BADD", pts: 214 },
+    { pos: 9, flag: "🇫🇷", name: "Fabio Quartararo", team: "Monster Energy Yamaha", color: "#0033A0", pts: 201 },
+    { pos: 10, flag: "🇪🇸", name: "Raúl Fernández", team: "Trackhouse MotoGP", color: "#00A3E0", pts: 172 }
+  ],
+  constructors: [
+    { pos: 1, flag: "🇮🇹", name: "Ducati", color: "#CC0000", pts: 768 },
+    { pos: 2, flag: "🇮🇹", name: "Aprilia", color: "#5A2D82", pts: 418 },
+    { pos: 3, flag: "🇦🇹", name: "KTM", color: "#FF6600", pts: 372 },
+    { pos: 4, flag: "🇯🇵", name: "Honda", color: "#E40521", pts: 285 },
+    { pos: 5, flag: "🇯🇵", name: "Yamaha", color: "#0033A0", pts: 247 }
+  ],
+  races: [
+    { round: 1, flag: "🇹🇭", name: "GP de Tailandia", circuit: "Chang International Circuit", country: "Tailandia", fp1: "2027-02-26T03:45:00Z", qualy: "2027-02-27T03:50:00Z", sprint: "2027-02-27T08:00:00Z", race: "2027-02-28T08:00:00Z" },
+    { round: 2, flag: "🇧🇷", name: "GP de Brasil", circuit: "Autódromo Internacional Ayrton Senna", country: "Brasil", fp1: "2027-03-19T13:45:00Z", qualy: "2027-03-20T13:50:00Z", sprint: "2027-03-20T18:00:00Z", race: "2027-03-21T17:00:00Z" },
+    { round: 3, flag: "🇺🇸", name: "GP de las Américas", circuit: "Circuit of The Americas", country: "Estados Unidos", fp1: "2027-03-26T15:45:00Z", qualy: "2027-03-27T15:50:00Z", sprint: "2027-03-27T20:00:00Z", race: "2027-03-28T19:00:00Z" },
+    { round: 4, flag: "🇶🇦", name: "GP de Catar", circuit: "Lusail International Circuit", country: "Catar", fp1: "2027-04-09T12:45:00Z", qualy: "2027-04-10T12:40:00Z", sprint: "2027-04-10T17:00:00Z", race: "2027-04-11T17:00:00Z" },
+    { round: 5, flag: "🇪🇸", name: "GP de España", circuit: "Circuito de Jerez-Ángel Nieto", country: "España", fp1: "2027-04-23T08:45:00Z", qualy: "2027-04-24T08:50:00Z", sprint: "2027-04-24T13:00:00Z", race: "2027-04-25T12:00:00Z" },
+    { round: 6, flag: "🇫🇷", name: "GP de Francia", circuit: "Bugatti Circuit · Le Mans", country: "Francia", fp1: "2027-05-07T08:45:00Z", qualy: "2027-05-08T08:50:00Z", sprint: "2027-05-08T13:00:00Z", race: "2027-05-09T12:00:00Z" }
+  ]
+};
+
+function fmtBogota(isoStr) {
+  if (!isoStr) return "Pendiente";
+  const dt = new Date(isoStr);
+  if (isNaN(dt.getTime())) return "Pendiente";
+  const day = new Intl.DateTimeFormat("es-CO", { timeZone: TZ, weekday: "short", day: "2-digit", month: "short" }).format(dt).replace(".", "");
+  const hr = new Intl.DateTimeFormat("es-CO", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(dt);
+  return `${day} · ${hr} COT`;
+}
+
+function fmtShort(isoStr) {
+  if (!isoStr) return "";
+  return new Intl.DateTimeFormat("es-CO", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" }).format(new Date(isoStr));
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.getElementById('btn-' + tab).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let timerId = null;
+
+async function getData(force) {
+  try {
+    const res = await fetch(`${LIVE_JSON_URL}?t=${force ? Date.now() : Math.floor(Date.now() / 3600000)}`);
+    if (res.ok) return await res.json();
+  } catch (e) {}
+  return FALLBACK_DATA;
+}
+
+async function renderAll(force = false) {
+  const data = await getData(force);
+
+  document.getElementById('season-drv').textContent = `TEMP. ${data.season}`;
+  document.getElementById('season-con').textContent = `TEMP. ${data.season}`;
+
+  document.getElementById('drivers-list').innerHTML = data.drivers.slice(0, 10).map(d => `
+    <div class="row">
+      <div class="row-left">
+        <div class="pos ${String(d.pos) === '1' ? 'p1' : ''}">${d.pos}</div>
+        <div class="team-stripe" style="background:${d.color}"></div>
+        <div class="info">
+          <div class="name">${d.flag} ${d.name}</div>
+          <div class="sub">${d.team}</div>
+        </div>
+      </div>
+      <div class="pts">${d.pts} pts</div>
+    </div>
+  `).join('');
+
+  document.getElementById('constructors-list').innerHTML = data.constructors.map(c => `
+    <div class="row">
+      <div class="row-left">
+        <div class="pos ${String(c.pos) === '1' ? 'p1' : ''}">${c.pos}</div>
+        <div class="team-stripe" style="background:${c.color}"></div>
+        <div class="info"><div class="name">${c.flag} ${c.name}</div></div>
+      </div>
+      <div class="pts">${c.pts} pts</div>
+    </div>
+  `).join('');
+
+  const now = Date.now();
+  const upcoming = data.races.filter(r => (new Date(r.race).getTime() + 10800000) > now);
+  const nr = upcoming[0];
+  const hero = document.getElementById('next-gp-card');
+
+  if (!nr) {
+    hero.innerHTML = `<div class="card-title">Próximo Gran Premio</div><div class="sub">Calendario pendiente de confirmación</div>`;
+    return;
+  }
+
+  hero.innerHTML = `
+    <div class="card-title"><span>Próximo Gran Premio</span><span>RONDA ${nr.round}</span></div>
+    <div class="gp-title">${nr.flag} ${nr.name}</div>
+    <div class="gp-sub">${nr.circuit} · ${nr.country} · ${fmtShort(nr.race)}</div>
+    <div class="countdown-grid">
+      <div class="cd-box"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">Días</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Horas</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Min</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Seg</div></div>
+    </div>
+  `;
+
+  const sessions = [
+    { l: "Prácticas Libres 1 (FP1)", t: fmtBogota(nr.fp1) },
+    { l: "Clasificación (Q1 / Q2)", t: fmtBogota(nr.qualy) },
+    { l: "Carrera Tissot Sprint", t: fmtBogota(nr.sprint) },
+    { l: "Carrera Principal MotoGP", t: fmtBogota(nr.race), main: true }
+  ];
+
+  document.getElementById('sessions-list').innerHTML = sessions.map(s => `
+    <div class="row">
+      <div class="sub" style="color:#E5E7EB;font-weight:500;">${s.l}</div>
+      <div class="session-time ${s.main ? 'session-main' : ''}">${s.t}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('upcoming-list').innerHTML = upcoming.slice(1).map(u => `
+    <div class="row">
+      <div class="row-left">
+        <div class="pos">R${u.round}</div>
+        <div class="info">
+          <div class="name">${u.flag} ${u.name}</div>
+          <div class="sub">${u.circuit}</div>
+        </div>
+      </div>
+      <div class="session-time" style="font-size:11.5px;color:var(--sub);">${fmtBogota(u.race)}</div>
+    </div>
+  `).join('');
+
+  if (timerId) clearInterval(timerId);
+  const targetMs = new Date(nr.race).getTime();
+  const tick = () => {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return;
+    document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  };
+  tick();
+  timerId = setInterval(tick, 1000);
+}
+
+renderAll(false);
+</script>
+</body>
+</html>
