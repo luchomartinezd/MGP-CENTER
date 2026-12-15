@@ -18,7 +18,7 @@ jobs:
           cd repo
           git checkout main
 
-      - name: Extraer clasificación real 2026 y actualizar data.json
+      - name: Extraer clasificación 2026 con banderas y actualizar data.json
         working-directory: repo
         run: |
           node << 'EOF'
@@ -30,12 +30,61 @@ jobs:
             trackhouse: "#00A3E0", honda: "#E40521", lcr: "#00843D", pramac: "#800080"
           };
 
+          const RIDER_FLAGS = {
+            "marc márquez": "🇪🇸", "marc marquez": "🇪🇸",
+            "álex márquez": "🇪🇸", "alex marquez": "🇪🇸",
+            "marco bezzecchi": "🇮🇹",
+            "pedro acosta": "🇪🇸",
+            "francesco bagnaia": "🇮🇹",
+            "fabio di giannantonio": "🇮🇹",
+            "franco morbidelli": "🇮🇹",
+            "fermín aldeguer": "🇪🇸", "fermin aldeguer": "🇪🇸",
+            "fabio quartararo": "🇫🇷",
+            "raúl fernández": "🇪🇸", "raul fernandez": "🇪🇸",
+            "jorge martín": "🇪🇸", "jorge martin": "🇪🇸",
+            "enea bastianini": "🇮🇹",
+            "brad binder": "🇿🇦",
+            "maverick viñales": "🇪🇸", "maverick vinales": "🇪🇸",
+            "johann zarco": "🇫🇷",
+            "joan mir": "🇪🇸",
+            "luca marini": "🇮🇹",
+            "jack miller": "🇦🇺",
+            "miguel oliveira": "🇵🇹",
+            "álex rins": "🇪🇸", "alex rins": "🇪🇸",
+            "ai ogura": "🇯🇵",
+            "somkiat chantra": "🇹🇭",
+            "diogo moreira": "🇧🇷",
+            "toprak razgatlıoğlu": "🇹🇷", "toprak razgatlioglu": "🇹🇷"
+          };
+
+          const CONSTRUCTOR_FLAGS = {
+            ducati: "🇮🇹", aprilia: "🇮🇹", ktm: "🇦🇹", honda: "🇯🇵", yamaha: "🇯🇵"
+          };
+
           function getTeamColor(text) {
             const t = (text || "").toLowerCase();
             for (const [k, v] of Object.entries(TEAM_COLORS)) {
               if (t.includes(k)) return v;
             }
             return "#8E929F";
+          }
+
+          function resolveRiderFlag(name, existingMap) {
+            const key = (name || "").toLowerCase().trim();
+            if (RIDER_FLAGS[key]) return RIDER_FLAGS[key];
+            if (existingMap[key] && existingMap[key] !== "🏁") return existingMap[key];
+            return "🏁";
+          }
+
+          function resolveConstructorFlag(name, existingMap) {
+            const key = (name || "").toLowerCase().trim();
+            for (const [k, flag] of Object.entries(CONSTRUCTOR_FLAGS)) {
+              if (key.includes(k)) return flag;
+            }
+            if (existingMap[key] && existingMap[key] !== "🏁" && existingMap[key] !== "🏍️") {
+              return existingMap[key];
+            }
+            return "🏍️";
           }
 
           function cleanCell(raw) {
@@ -50,7 +99,7 @@ jobs:
           async function fetchWikiStandings(year) {
             const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${year}_MotoGP_World_Championship&prop=text&format=json`;
             const res = await fetch(url, {
-              headers: { "User-Agent": "MotoGPCenterPWA/1.0 (https://github.com/luchomartinezd/MOTOGP-CENTER)" }
+              headers: { "User-Agent": "MotoGPCenterPWA/1.0 (https://github.com/luchomartinezd/MGP-CENTER)" }
             });
             const json = await res.json();
             const html = json?.parse?.text?.["*"] || "";
@@ -62,7 +111,6 @@ jobs:
 
             for (const t of tables) {
               const tHtml = t[1];
-              // Tabla de Pilotos: tiene columnas Pos, Rider, Bike, Pts
               if (/Rider/i.test(tHtml) && /Bike/i.test(tHtml) && /Pts/i.test(tHtml) && drivers.length === 0) {
                 const rows = [...tHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
                 for (const r of rows) {
@@ -73,12 +121,12 @@ jobs:
                     const bike = cells[2];
                     const pts = Number((cells[cells.length - 1].match(/\d+/) || [0])[0]);
                     if (pos >= 1 && pos <= 10 && name) {
-                      drivers.push({ pos, flag: "🏁", name, team: bike, color: getTeamColor(bike), pts });
+                      drivers.push({ pos, name, team: bike, color: getTeamColor(bike), pts });
                     }
                   }
                 }
               }
-              // Tabla de Constructores: tiene columnas Pos, Constructor, Pts
+
               if (/Constructor/i.test(tHtml) && /Pts/i.test(tHtml) && !/Rider/i.test(tHtml) && constructors.length === 0) {
                 const rows = [...tHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
                 for (const r of rows) {
@@ -88,7 +136,7 @@ jobs:
                     const name = cells[1];
                     const pts = Number((cells[cells.length - 1].match(/\d+/) || [0])[0]);
                     if (pos >= 1 && pos <= 10 && name) {
-                      constructors.push({ pos, flag: "🏍️", name, color: getTeamColor(name), pts });
+                      constructors.push({ pos, name, color: getTeamColor(name), pts });
                     }
                   }
                 }
@@ -102,20 +150,29 @@ jobs:
               ? JSON.parse(fs.readFileSync("data.json", "utf8"))
               : { season: "2026", drivers: [], constructors: [], races: [] };
 
+            const existingDriverFlags = Object.fromEntries(
+              (current.drivers || []).map(d => [(d.name || "").toLowerCase().trim(), d.flag])
+            );
+            const existingConFlags = Object.fromEntries(
+              (current.constructors || []).map(c => [(c.name || "").toLowerCase().trim(), c.flag])
+            );
+
             const year = 2026;
             const parsed = await fetchWikiStandings(year);
 
             if (parsed && parsed.drivers.length >= 5) {
               current.season = String(year);
-              current.drivers = parsed.drivers;
-              console.log("Pilotos 2026 actualizados:", parsed.drivers.length);
-            } else {
-              console.log("No se encontró tabla de pilotos 2026 válida.");
+              current.drivers = parsed.drivers.map(d => ({
+                ...d,
+                flag: resolveRiderFlag(d.name, existingDriverFlags)
+              }));
             }
 
             if (parsed && parsed.constructors.length >= 3) {
-              current.constructors = parsed.constructors;
-              console.log("Constructores 2026 actualizados:", parsed.constructors.length);
+              current.constructors = parsed.constructors.map(c => ({
+                ...c,
+                flag: resolveConstructorFlag(c.name, existingConFlags)
+              }));
             }
 
             current.lastSync = new Date().toISOString();
@@ -132,7 +189,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update 2026 MotoGP standings"
+            git commit -m "Update 2026 MotoGP standings with flags"
             git push origin main
           else
             echo "Sin cambios en data.json"
