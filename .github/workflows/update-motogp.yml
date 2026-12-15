@@ -12,13 +12,11 @@ jobs:
   update-data:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar repositorio
+      - name: Descargar rama main
         uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          ref: main
+          fetch-depth: 1
 
       - name: Consultar datos de MotoGP y actualizar data.json
         run: |
@@ -102,7 +100,7 @@ jobs:
           if ! git diff --staged --quiet; then
             git pull --rebase origin main
             git commit -m "Auto-update MotoGP data.json"
-            git push
+            git push origin main
           else
             echo "Sin cambios nuevos en data.json"
           fi
