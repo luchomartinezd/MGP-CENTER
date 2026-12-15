@@ -1,0 +1,90 @@
+{
+  "season": "2026",
+  "drivers": [
+    { "pos": 1, "flag": "🇪🇸", "name": "Marc Márquez", "team": "Ducati Lenovo Team", "color": "#CC0000", "pts": 545 },
+    { "pos": 2, "flag": "🇪🇸", "name": "Álex Márquez", "team": "BK8 Gresini Racing", "color": "#99BADD", "pts": 467 },
+    { "pos": 3, "flag": "🇮🇹", "name": "Marco Bezzecchi", "team": "Aprilia Racing", "color": "#5A2D82", "pts": 353 },
+    { "pos": 4, "flag": "🇪🇸", "name": "Pedro Acosta", "team": "Red Bull KTM Factory", "color": "#FF6600", "pts": 307 },
+    { "pos": 5, "flag": "🇮🇹", "name": "Francesco Bagnaia", "team": "Ducati Lenovo Team", "color": "#CC0000", "pts": 288 },
+    { "pos": 6, "flag": "🇮🇹", "name": "Fabio Di Giannantonio", "team": "Pertamina Enduro VR46", "color": "#DFFF00", "pts": 262 },
+    { "pos": 7, "flag": "🇮🇹", "name": "Franco Morbidelli", "team": "Pertamina Enduro VR46", "color": "#DFFF00", "pts": 231 },
+    { "pos": 8, "flag": "🇪🇸", "name": "Fermín Aldeguer", "team": "BK8 Gresini Racing", "color": "#99BADD", "pts": 214 },
+    { "pos": 9, "flag": "🇫🇷", "name": "Fabio Quartararo", "team": "Monster Energy Yamaha", "color": "#0033A0", "pts": 201 },
+    { "pos": 10, "flag": "🇪🇸", "name": "Raúl Fernández", "team": "Trackhouse MotoGP", "color": "#00A3E0", "pts": 172 }
+  ],
+  "constructors": [
+    { "pos": 1, "flag": "🇮🇹", "name": "Ducati", "color": "#CC0000", "pts": 768 },
+    { "pos": 2, "flag": "🇮🇹", "name": "Aprilia", "color": "#5A2D82", "pts": 418 },
+    { "pos": 3, "flag": "🇦🇹", "name": "KTM", "color": "#FF6600", "pts": 372 },
+    { "pos": 4, "flag": "🇯🇵", "name": "Honda", "color": "#E40521", "pts": 285 },
+    { "pos": 5, "flag": "🇯🇵", "name": "Yamaha", "color": "#0033A0", "pts": 247 }
+  ],
+  "races": [
+    {
+      "round": 1,
+      "flag": "🇹🇭",
+      "name": "GP de Tailandia",
+      "circuit": "Chang International Circuit",
+      "country": "Tailandia",
+      "fp1": "2027-02-26T03:45:00Z",
+      "qualy": "2027-02-27T03:50:00Z",
+      "sprint": "2027-02-27T08:00:00Z",
+      "race": "2027-02-28T08:00:00Z"
+    },
+    {
+      "round": 2,
+      "flag": "🇧🇷",
+      "name": "GP de Brasil",
+      "circuit": "Autódromo Internacional Ayrton Senna",
+      "country": "Brasil",
+      "fp1": "2027-03-19T13:45:00Z",
+      "qualy": "2027-03-20T13:50:00Z",
+      "sprint": "2027-03-20T18:00:00Z",
+      "race": "2027-03-21T17:00:00Z"
+    },
+    {
+      "round": 3,
+      "flag": "🇺🇸",
+      "name": "GP de las Américas",
+      "circuit": "Circuit of The Americas",
+      "country": "Estados Unidos",
+      "fp1": "2027-03-26T15:45:00Z",
+      "qualy": "2027-03-27T15:50:00Z",
+      "sprint": "2027-03-27T20:00:00Z",
+      "race": "2027-03-28T19:00:00Z"
+    },
+    {
+      "round": 4,
+      "flag": "🇶🇦",
+      "name": "GP de Catar",
+      "circuit": "Lusail International Circuit",
+      "country": "Catar",
+      "fp1": "2027-04-09T12:45:00Z",
+      "qualy": "2027-04-10T12:40:00Z",
+      "sprint": "2027-04-10T17:00:00Z",
+      "race": "2027-04-11T17:00:00Z"
+    },
+    {
+      "round": 5,
+      "flag": "🇪🇸",
+      "name": "GP de España",
+      "circuit": "Circuito de Jerez-Ángel Nieto",
+      "country": "España",
+      "fp1": "2027-04-23T08:45:00Z",
+      "qualy": "2027-04-24T08:50:00Z",
+      "sprint": "2027-04-24T13:00:00Z",
+      "race": "2027-04-25T12:00:00Z"
+    },
+    {
+      "round": 6,
+      "flag": "🇫🇷",
+      "name": "GP de Francia",
+      "circuit": "Bugatti Circuit · Le Mans",
+      "country": "Francia",
+      "fp1": "2027-05-07T08:45:00Z",
+      "qualy": "2027-05-08T08:50:00Z",
+      "sprint": "2027-05-08T13:00:00Z",
+      "race": "2027-05-09T12:00:00Z"
+    }
+  ]
+}
