@@ -1,4 +1,4 @@
-name: Actualizar MGP Data
+name: Actualizar MotoGP Data
 
 on:
   schedule:
@@ -18,15 +18,11 @@ jobs:
           cd repo
           git checkout main
 
-      - name: Sincronizar datos de MGP y actualizar data.json
+      - name: Extraer clasificación real 2026 y actualizar data.json
         working-directory: repo
         run: |
           node << 'EOF'
           const fs = require("fs");
-
-          const HEADERS = {
-            "User-Agent": "MGPCenterPWA/1.0 (https://github.com/luchomartinezd/MGP-CENTER)"
-          };
 
           const TEAM_COLORS = {
             ducati: "#CC0000", gresini: "#99BADD", aprilia: "#5A2D82",
@@ -42,60 +38,63 @@ jobs:
             return "#8E929F";
           }
 
-          async function tryPulselive() {
-            const base = "https://api.motogp.pulselive.com/motogp/v1";
-            const res = await fetch(`${base}/results/seasons`, {
-              headers: {
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-                "Accept": "application/json"
-              }
-            });
-            if (!res.ok) throw new Error(`Pulselive HTTP ${res.status}`);
-            const seasons = await res.json();
-            const active = seasons.find(s => s.current) || seasons[0];
-            const cats = await (await fetch(`${base}/results/categories?seasonUuid=${active.id}`)).json();
-            const motogp = cats.find(c => (c.name || "").toLowerCase() === "motogp") || cats[0];
-            const st = await (await fetch(`${base}/results/standings?seasonUuid=${active.id}&categoryUuid=${motogp.id}`)).json();
-            return { season: String(active.year), classification: st.classification || [] };
+          function cleanCell(raw) {
+            return raw
+              .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, "")
+              .replace(/<[^>]+>/g, " ")
+              .replace(/&#\d+;|&[a-z]+;/gi, " ")
+              .replace(/\s+/g, " ")
+              .trim();
           }
 
-          async function tryWikipediaStandings(year) {
-            const pageTitle = `${year}_MotoGP_World_Championship`;
-            const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${pageTitle}&prop=text&format=json`;
-            const res = await fetch(url, { headers: HEADERS });
-            if (!res.ok) throw new Error(`Wikipedia HTTP ${res.status}`);
+          async function fetchWikiStandings(year) {
+            const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${year}_MotoGP_World_Championship&prop=text&format=json`;
+            const res = await fetch(url, {
+              headers: { "User-Agent": "MotoGPCenterPWA/1.0 (https://github.com/luchomartinezd/MOTOGP-CENTER)" }
+            });
             const json = await res.json();
             const html = json?.parse?.text?.["*"] || "";
-            if (!html) throw new Error("Sin contenido HTML en Wikipedia");
+            if (!html) return null;
 
-            // Extraer filas de la tabla de Riders' championship standings
-            const tableMatch = html.match(/Riders' championship standings[\s\S]*?<table[^>]*>([\s\S]*?)<\/table>/i);
-            if (!tableMatch) throw new Error("Tabla de pilotos no encontrada aún");
+            const tables = [...html.matchAll(/<table[^>]*class="[^"]*wikitable[^"]*"[^>]*>([\s\S]*?)<\/table>/gi)];
+            let drivers = [];
+            let constructors = [];
 
-            const rows = [...tableMatch[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
-            const drivers = [];
-            for (const r of rows) {
-              const cells = [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)]
-                .map(c => c[1].replace(/<[^>]+>/g, " ").replace(/&#\d+;|&[a-z]+;/gi, " ").replace(/\s+/g, " ").trim());
-              if (cells.length >= 4 && /^\d+$/.test(cells[0])) {
-                const pos = Number(cells[0]);
-                const name = cells[1];
-                const bike = cells[2];
-                const ptsRaw = cells[cells.length - 1];
-                const pts = Number((ptsRaw.match(/\d+/) || [0])[0]);
-                if (name && pos <= 10) {
-                  drivers.push({
-                    pos,
-                    flag: "🏁",
-                    name,
-                    team: bike,
-                    color: getTeamColor(bike),
-                    pts
-                  });
+            for (const t of tables) {
+              const tHtml = t[1];
+              // Tabla de Pilotos: tiene columnas Pos, Rider, Bike, Pts
+              if (/Rider/i.test(tHtml) && /Bike/i.test(tHtml) && /Pts/i.test(tHtml) && drivers.length === 0) {
+                const rows = [...tHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+                for (const r of rows) {
+                  const cells = [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => cleanCell(c[1]));
+                  if (cells.length >= 4 && /^\d+$/.test(cells[0])) {
+                    const pos = Number(cells[0]);
+                    const name = cells[1];
+                    const bike = cells[2];
+                    const pts = Number((cells[cells.length - 1].match(/\d+/) || [0])[0]);
+                    if (pos >= 1 && pos <= 10 && name) {
+                      drivers.push({ pos, flag: "🏁", name, team: bike, color: getTeamColor(bike), pts });
+                    }
+                  }
+                }
+              }
+              // Tabla de Constructores: tiene columnas Pos, Constructor, Pts
+              if (/Constructor/i.test(tHtml) && /Pts/i.test(tHtml) && !/Rider/i.test(tHtml) && constructors.length === 0) {
+                const rows = [...tHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+                for (const r of rows) {
+                  const cells = [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => cleanCell(c[1]));
+                  if (cells.length >= 3 && /^\d+$/.test(cells[0])) {
+                    const pos = Number(cells[0]);
+                    const name = cells[1];
+                    const pts = Number((cells[cells.length - 1].match(/\d+/) || [0])[0]);
+                    if (pos >= 1 && pos <= 10 && name) {
+                      constructors.push({ pos, flag: "🏍️", name, color: getTeamColor(name), pts });
+                    }
+                  }
                 }
               }
             }
-            return drivers;
+            return { drivers, constructors };
           }
 
           async function run() {
@@ -103,56 +102,27 @@ jobs:
               ? JSON.parse(fs.readFileSync("data.json", "utf8"))
               : { season: "2026", drivers: [], constructors: [], races: [] };
 
-            const year = new Date().getFullYear();
-            let updated = false;
+            const year = 2026;
+            const parsed = await fetchWikiStandings(year);
 
-            // Intento 1: API oficial Pulselive
-            try {
-              const pl = await tryPulselive();
-              if (pl.classification.length > 0) {
-                current.season = pl.season;
-                current.drivers = pl.classification.slice(0, 10).map((item, idx) => {
-                  const rider = item.rider || {};
-                  const teamName = item.team?.name || item.constructor?.name || "MotoGP";
-                  return {
-                    pos: item.position || idx + 1,
-                    flag: "🏁",
-                    name: rider.full_name || `${rider.name || ""} ${rider.surname || ""}`.trim(),
-                    team: teamName,
-                    color: getTeamColor(teamName),
-                    pts: Number(item.points ?? 0)
-                  };
-                });
-                updated = true;
-                console.log("Actualizado desde Pulselive API.");
-              }
-            } catch (e1) {
-              console.log("Pulselive no disponible:", e1.message);
+            if (parsed && parsed.drivers.length >= 5) {
+              current.season = String(year);
+              current.drivers = parsed.drivers;
+              console.log("Pilotos 2026 actualizados:", parsed.drivers.length);
+            } else {
+              console.log("No se encontró tabla de pilotos 2026 válida.");
             }
 
-            // Intento 2: Respaldo abierto desde Wikipedia API
-            if (!updated) {
-              try {
-                const wikiDrivers = await tryWikipediaStandings(year);
-                if (wikiDrivers.length >= 5) {
-                  current.season = String(year);
-                  current.drivers = wikiDrivers;
-                  updated = true;
-                  console.log("Actualizado desde Wikipedia API:", wikiDrivers.length, "pilotos.");
-                }
-              } catch (e2) {
-                console.log("Wikipedia aún sin tabla activa:", e2.message);
-              }
+            if (parsed && parsed.constructors.length >= 3) {
+              current.constructors = parsed.constructors;
+              console.log("Constructores 2026 actualizados:", parsed.constructors.length);
             }
 
             current.lastSync = new Date().toISOString();
             fs.writeFileSync("data.json", JSON.stringify(current, null, 2));
-            console.log("Sincronización finalizada. Updated =", updated);
           }
 
-          run().catch(err => {
-            console.log("Error controlado sin romper el job:", err.message);
-          });
+          run().catch(e => console.log("Error controlado:", e.message));
           EOF
 
       - name: Guardar cambios en el repositorio
@@ -162,8 +132,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json
           if ! git diff --staged --quiet; then
-            git commit -m "Sync MotoGP data.json"
+            git commit -m "Update 2026 MotoGP standings"
             git push origin main
           else
-            echo "Sin cambios nuevos en data.json"
+            echo "Sin cambios en data.json"
           fi
