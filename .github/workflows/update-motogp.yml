@@ -2,6 +2,7 @@ name: Actualizar MotoGP Data
 
 on:
   schedule:
+    # Se ejecuta todos los domingos a las 11:00 PM hora Colombia (04:00 UTC lunes)
     - cron: '0 4 * * 1'
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ jobs:
           cd repo
           git checkout main
 
-      - name: Consultar datos de MotoGP y actualizar data.json
+      - name: Descargar clasificación y calendario oficial MotoGP
         working-directory: repo
         run: |
           node << 'EOF'
@@ -30,66 +31,110 @@ jobs:
             trackhouse: "#00A3E0", honda: "#E40521", lcr: "#00843D", pramac: "#800080"
           };
 
-          function getTeamColor(teamName) {
-            const t = (teamName || "").toLowerCase();
+          const FLAGS = {
+            "Spain": "🇪🇸", "Italy": "🇮🇹", "France": "🇫🇷", "Australia": "🇦🇺",
+            "South Africa": "🇿🇦", "Portugal": "🇵🇹", "Japan": "🇯🇵", "Thailand": "🇹🇭",
+            "Brazil": "🇧🇷", "United States": "🇺🇸", "USA": "🇺🇸", "Qatar": "🇶🇦",
+            "United Kingdom": "🇬🇧", "Germany": "🇩🇪", "Netherlands": "🇳🇱",
+            "Austria": "🇦🇹", "Indonesia": "🇮🇩", "Malaysia": "🇲🇾", "Argentina": "🇦🇷"
+          };
+
+          function getTeamColor(name) {
+            const t = (name || "").toLowerCase();
             for (const [k, v] of Object.entries(TEAM_COLORS)) {
               if (t.includes(k)) return v;
             }
             return "#8E929F";
           }
 
+          function getFlag(country) {
+            return FLAGS[country] || "🏁";
+          }
+
           async function run() {
-            let current = { season: String(new Date().getFullYear()), drivers: [], constructors: [], races: [] };
-            if (fs.existsSync("data.json")) {
-              current = JSON.parse(fs.readFileSync("data.json", "utf8"));
-            }
-            const year = new Date().getFullYear();
+            const current = fs.existsSync("data.json")
+              ? JSON.parse(fs.readFileSync("data.json", "utf8"))
+              : { season: String(new Date().getFullYear()), drivers: [], constructors: [], races: [] };
 
+            const headers = { "User-Agent": "Mozilla/5.0 (MotoGPCenterBot/1.0)" };
+
+            // 1. Clasificación en vivo (Pilotos y Constructores) desde ESPN Racing API
             try {
-              const tblRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookuptable.php?l=4407&s=${year}`);
-              if (tblRes.ok) {
-                const tblJson = await tblRes.json();
-                if (tblJson && Array.isArray(tblJson.table) && tblJson.table.length > 0) {
-                  current.season = String(year);
-                  current.drivers = tblJson.table.slice(0, 10).map((row, idx) => ({
-                    pos: Number(row.intRank || idx + 1),
-                    flag: "🏁",
-                    name: row.strTeam || "Piloto",
-                    team: row.strDescription || "MotoGP Team",
-                    color: getTeamColor(row.strDescription || row.strTeam),
-                    pts: Number(row.intPoints || 0)
-                  }));
-                }
-              }
+              const stRes = await fetch("https://site.api.espn.com/apis/v2/sports/racing/motogp/standings", { headers });
+              if (stRes.ok) {
+                const stJson = await stRes.json();
+                const groups = stJson.children || [];
 
-              const evtRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4407`);
-              if (evtRes.ok) {
-                const evtJson = await evtRes.json();
-                if (evtJson && Array.isArray(evtJson.events) && evtJson.events.length > 0) {
-                  current.races = evtJson.events.slice(0, 10).map((ev, idx) => {
-                    const dateStr = ev.dateEvent;
-                    const timeStr = (ev.strTime && ev.strTime.includes(":")) ? ev.strTime : "12:00:00";
+                // Grupo 0: Pilotos | Grupo 1: Constructores
+                const drvEntries = groups[0]?.standings?.entries || [];
+                if (drvEntries.length > 0) {
+                  current.season = String(stJson.season?.year || new Date().getFullYear());
+                  current.drivers = drvEntries.slice(0, 10).map((e, idx) => {
+                    const ath = e.athlete || {};
+                    const ptsStat = (e.stats || []).find(s => s.name === "points" || s.abbreviation === "PTS");
+                    const teamName = ath.team?.displayName || "MotoGP";
                     return {
-                      round: Number(ev.intRound || idx + 1),
-                      flag: "🏁",
-                      name: ev.strEvent || "Gran Premio MotoGP",
-                      circuit: ev.strVenue || "Circuito Oficial",
-                      country: ev.strCountry || "",
-                      fp1: null,
-                      qualy: null,
-                      sprint: null,
-                      race: `${dateStr}T${timeStr.slice(0, 8)}Z`
+                      pos: idx + 1,
+                      flag: getFlag(ath.flag?.alt || ath.birthPlace?.country),
+                      name: ath.displayName || "Piloto",
+                      team: teamName,
+                      color: getTeamColor(teamName),
+                      pts: Number(ptsStat?.value ?? 0)
+                    };
+                  });
+                }
+
+                const conEntries = groups[1]?.standings?.entries || [];
+                if (conEntries.length > 0) {
+                  current.constructors = conEntries.slice(0, 10).map((e, idx) => {
+                    const tm = e.team || {};
+                    const ptsStat = (e.stats || []).find(s => s.name === "points" || s.abbreviation === "PTS");
+                    const name = tm.displayName || tm.name || "Constructor";
+                    return {
+                      pos: idx + 1,
+                      flag: getFlag(tm.location),
+                      name,
+                      color: getTeamColor(name),
+                      pts: Number(ptsStat?.value ?? 0)
                     };
                   });
                 }
               }
-
-              fs.writeFileSync("data.json", JSON.stringify(current, null, 2));
-              console.log("Proceso completado sin errores.");
-            } catch (err) {
-              console.log("Aviso de red, conservando respaldo local:", err.message);
+            } catch (e) {
+              console.log("Aviso standings:", e.message);
             }
+
+            // 2. Calendario oficial MotoGP desde ESPN Scoreboard API
+            try {
+              const calRes = await fetch("https://site.api.espn.com/apis/site/v2/sports/racing/motogp/scoreboard", { headers });
+              if (calRes.ok) {
+                const calJson = await calRes.json();
+                const calendar = calJson.leagues?.[0]?.calendar || [];
+                const nowIso = new Date().toISOString();
+                const upcoming = calendar.filter(ev => (ev.endDate || ev.startDate) >= nowIso);
+
+                if (upcoming.length > 0) {
+                  current.races = upcoming.slice(0, 10).map((ev, idx) => ({
+                    round: idx + 1,
+                    flag: getFlag(ev.label),
+                    name: ev.label || "Gran Premio MotoGP",
+                    circuit: ev.label || "Circuito Oficial",
+                    country: "",
+                    fp1: ev.startDate || null,
+                    qualy: null,
+                    sprint: null,
+                    race: ev.endDate || ev.startDate
+                  }));
+                }
+              }
+            } catch (e) {
+              console.log("Aviso calendario:", e.message);
+            }
+
+            fs.writeFileSync("data.json", JSON.stringify(current, null, 2));
+            console.log("Sincronización completada para temporada:", current.season);
           }
+
           run();
           EOF
 
@@ -100,7 +145,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-update MotoGP data.json"
+            git commit -m "Sync live MotoGP standings & schedule"
             git push origin main
           else
             echo "Sin cambios nuevos en data.json"
